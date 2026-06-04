@@ -1,0 +1,34 @@
+{
+  "name": "Zamonaviy Kalkulator",
+  "short_name": "Kalkulator",
+  "description": "Tarix, kvadrat ildiz va xotira funksiyalari bilan zamonaviy kalkulator. Oflayn ishlaydi.",
+  "lang": "uz",
+  "dir": "ltr",
+  "start_url": "calculator.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0c29",
+  "theme_color": "#0f0c29",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
