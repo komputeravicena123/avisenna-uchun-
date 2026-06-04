@@ -2,8 +2,22 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Zamonaviy Kalkulator</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f0c29">
+<meta name="description" content="Tarix, kvadrat ildiz va xotira funksiyalari bilan zamonaviy kalkulator. Oflayn ishlaydi.">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+
+<!-- iOS (Apple) qo'llab-quvvatlash -->
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kalkulator">
 <style>
   :root {
     --bg-1: #0f0c29;
@@ -442,6 +456,7 @@
   <div class="calculator">
     <div class="topbar">
       <div class="brand"><span class="dot"></span> Kalkulator</div>
+      <button class="icon-btn" id="installBtn" aria-label="Ilovani o'rnatish" title="O'rnatish" style="display:none;">⬇️</button>
       <button class="icon-btn" id="historyToggle" aria-label="Tarixni ko'rsatish" title="Tarix">🕘</button>
       <button class="theme-toggle" id="themeToggle" aria-label="Mavzuni almashtirish">
         <span class="knob" id="knob">🌙</span>
@@ -857,6 +872,41 @@
     document.documentElement.classList.toggle('light');
     const isLight = document.documentElement.classList.contains('light');
     knob.textContent = isLight ? '☀️' : '🌙';
+  });
+
+  // === PWA: Service Worker registratsiyasi ===
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js')
+        .then((reg) => console.log('Service Worker ro\'yxatdan o\'tdi:', reg.scope))
+        .catch((err) => console.warn('Service Worker xatosi:', err));
+    });
+  }
+
+  // === PWA: O'rnatish (install) so'rovi ===
+  const installBtn = document.getElementById('installBtn');
+  let deferredPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();          // brauzerning standart bannerini to'xtatamiz
+    deferredPrompt = e;
+    installBtn.style.display = 'flex';   // o'z tugmamizni ko'rsatamiz
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      installBtn.style.display = 'none';
+    }
+    deferredPrompt = null;
+  });
+
+  // O'rnatib bo'lingach tugmani yashiramiz
+  window.addEventListener('appinstalled', () => {
+    installBtn.style.display = 'none';
+    deferredPrompt = null;
   });
 
   updateDisplay();
