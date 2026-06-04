@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zamonaviy Kalkulator</title>
+<style>
+  :root {
+    --bg-1: #0f0c29;
+    --bg-2: #302b63;
+    --bg-3: #24243e;
+    --glass: rgba(255, 255, 255, 0.06);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --display-bg: rgba(0, 0, 0, 0.28);
+    --text-main: #ffffff;
+    --text-dim: rgba(255, 255, 255, 0.45);
+    --btn-bg: rgba(255, 255, 255, 0.08);
+    --btn-hover: rgba(255, 255, 255, 0.18);
+    --btn-shadow: rgba(0, 0, 0, 0.2);
+    --func-bg: rgba(255, 255, 255, 0.16);
+    --mem-bg: rgba(123, 92, 255, 0.22);
+    --op-grad-1: #7b5cff;
+    --op-grad-2: #5b3fd6;
+    --accent-1: #f093fb;
+    --accent-2: #f5576c;
+    --ring: rgba(123, 92, 255, 0.5);
+  }
+
+  html.light {
+    --bg-1: #e0eafc;
+    --bg-2: #cfdef3;
+    --bg-3: #c3cfe2;
+    --glass: rgba(255, 255, 255, 0.55);
+    --glass-border: rgba(255, 255, 255, 0.7);
+    --display-bg: rgba(255, 255, 255, 0.5);
+    --text-main: #1f2340;
+    --text-dim: rgba(31, 35, 64, 0.45);
+    --btn-bg: rgba(255, 255, 255, 0.65);
+    --btn-hover: rgba(255, 255, 255, 0.95);
+    --btn-shadow: rgba(90, 100, 160, 0.18);
+    --func-bg: rgba(123, 92, 255, 0.14);
+    --mem-bg: rgba(123, 92, 255, 0.18);
+    --op-grad-1: #8a6cff;
+    --op-grad-2: #6b4fe6;
+    --accent-1: #f093fb;
+    --accent-2: #f5576c;
+    --ring: rgba(123, 92, 255, 0.4);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+    background-size: 200% 200%;
+    animation: gradientShift 18s ease infinite;
+    padding: 20px;
+    transition: background 0.5s ease;
+    overflow-x: hidden;
+  }
+
+  @keyframes gradientShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Orqa fon dekorativ doiralari */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.5;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .blob.one {
+    width: 380px; height: 380px;
+    background: #7b5cff;
+    top: -120px; left: -100px;
+    animation: float1 14s ease-in-out infinite;
+  }
+  .blob.two {
+    width: 320px; height: 320px;
+    background: #f5576c;
+    bottom: -120px; right: -90px;
+    animation: float2 16s ease-in-out infinite;
+  }
+  @keyframes float1 {
+    0%,100% { transform: translate(0,0) scale(1); }
+    50%     { transform: translate(40px,60px) scale(1.15); }
+  }
+  @keyframes float2 {
+    0%,100% { transform: translate(0,0) scale(1); }
+    50%     { transform: translate(-50px,-40px) scale(1.1); }
+  }
+
+  .calculator {
+    position: relative;
+    z-index: 1;
+    background: var(--glass);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    border-radius: 28px;
+    padding: 26px;
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.35),
+      inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    border: 1px solid var(--glass-border);
+    width: 380px;
+    max-width: 100%;
+    animation: popIn 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    transition: background 0.5s ease, border 0.5s ease;
+  }
+
+  @keyframes popIn {
+    0%   { opacity: 0; transform: translateY(30px) scale(0.92); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    padding: 0 4px;
+    gap: 10px;
+  }
+
+  .brand {
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    opacity: 0.85;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: auto;
+  }
+  .brand .dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    box-shadow: 0 0 10px var(--accent-2);
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: var(--btn-bg);
+    color: var(--text-main);
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, transform 0.12s ease;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--btn-hover); transform: translateY(-2px); }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn.active {
+    background: linear-gradient(135deg, var(--op-grad-1), var(--op-grad-2));
+    color: #fff;
+  }
+
+  .theme-toggle {
+    width: 46px;
+    height: 26px;
+    border-radius: 20px;
+    border: 1px solid var(--glass-border);
+    background: var(--btn-bg);
+    cursor: pointer;
+    position: relative;
+    transition: background 0.3s ease;
+    flex-shrink: 0;
+  }
+  .theme-toggle .knob {
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--op-grad-1), var(--op-grad-2));
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+  html.light .theme-toggle .knob {
+    transform: translateX(20px);
+  }
+
+  .display {
+    position: relative;
+    background: var(--display-bg);
+    border-radius: 18px;
+    padding: 22px 20px;
+    margin-bottom: 22px;
+    text-align: right;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.2);
+    transition: background 0.5s ease;
+  }
+
+  /* Xotira ko'rsatkichi (M belgisi) */
+  .mem-badge {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var(--op-grad-1), var(--op-grad-2));
+    padding: 2px 9px;
+    border-radius: 8px;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+  }
+  .mem-badge.show { opacity: 1; transform: scale(1); }
+
+  .history {
+    color: var(--text-dim);
+    font-size: 1.05rem;
+    min-height: 26px;
+    word-wrap: break-word;
+    word-break: break-all;
+    transition: color 0.3s ease;
+  }
+
+  .current {
+    color: var(--text-main);
+    font-size: 3rem;
+    font-weight: 300;
+    word-wrap: break-word;
+    word-break: break-all;
+    line-height: 1.1;
+    transition: color 0.3s ease;
+  }
+  .current.pulse {
+    animation: pulse 0.25s ease;
+  }
+  @keyframes pulse {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 13px;
+  }
+
+  button.key {
+    position: relative;
+    border: none;
+    outline: none;
+    padding: 20px 0;
+    font-size: 1.4rem;
+    font-weight: 500;
+    border-radius: 18px;
+    cursor: pointer;
+    color: var(--text-main);
+    background: var(--btn-bg);
+    box-shadow: 0 4px 12px var(--btn-shadow);
+    transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  button.key:hover {
+    background: var(--btn-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px var(--btn-shadow);
+  }
+
+  button.key:active {
+    transform: translateY(0) scale(0.93);
+    box-shadow: 0 2px 6px var(--btn-shadow);
+  }
+
+  button.key:focus-visible {
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+
+  .operator {
+    background: linear-gradient(135deg, var(--op-grad-1), var(--op-grad-2));
+    font-weight: 600;
+  }
+  .operator:hover {
+    filter: brightness(1.12);
+    background: linear-gradient(135deg, var(--op-grad-1), var(--op-grad-2));
+  }
+
+  .function {
+    background: var(--func-bg);
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .memory {
+    background: var(--mem-bg);
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 16px 0;
+    letter-spacing: 0.3px;
+  }
+
+  .equals {
+    background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%);
+    grid-row: span 2;
+    font-weight: 700;
+    color: #fff;
+    font-size: 1.7rem;
+  }
+  .equals:hover {
+    filter: brightness(1.12);
+  }
+
+  .span-2 {
+    grid-column: span 2;
+  }
+
+  /* Ripple effekti */
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.45);
+    transform: scale(0);
+    animation: rippleAnim 0.5s ease-out;
+    pointer-events: none;
+  }
+  @keyframes rippleAnim {
+    to { transform: scale(2.5); opacity: 0; }
+  }
+
+  /* === Tarix paneli === */
+  .history-panel {
+    position: relative;
+    z-index: 1;
+    background: var(--glass);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    border-radius: 28px;
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    width: 300px;
+    max-width: 100%;
+    padding: 22px;
+    display: none;
+    flex-direction: column;
+    max-height: 560px;
+    animation: popIn 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  }
+  .history-panel.open { display: flex; }
+
+  .history-panel h3 {
+    color: var(--text-main);
+    font-size: 1.05rem;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .history-panel h3 .clear-hist {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent-2);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+  }
+  .history-panel h3 .clear-hist:hover { background: rgba(245, 87, 108, 0.15); }
+
+  .history-items {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 4px;
+  }
+  .history-items::-webkit-scrollbar { width: 6px; }
+  .history-items::-webkit-scrollbar-thumb {
+    background: var(--glass-border); border-radius: 10px;
+  }
+
+  .hist-item {
+    background: var(--btn-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    cursor: pointer;
+    text-align: right;
+    transition: background 0.2s ease, transform 0.12s ease;
+  }
+  .hist-item:hover { background: var(--btn-hover); transform: translateX(-3px); }
+  .hist-item .expr { color: var(--text-dim); font-size: 0.85rem; }
+  .hist-item .res  { color: var(--text-main); font-size: 1.25rem; font-weight: 500; margin-top: 2px; }
+
+  .hist-empty {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 30px 10px;
+  }
+
+  @media (max-width: 420px) {
+    .calculator { padding: 20px; }
+    .current { font-size: 2.5rem; }
+    button.key { padding: 16px 0; font-size: 1.25rem; }
+    .memory { font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+  <div class="blob one"></div>
+  <div class="blob two"></div>
+
+  <div class="calculator">
+    <div class="topbar">
+      <div class="brand"><span class="dot"></span> Kalkulator</div>
+      <button class="icon-btn" id="historyToggle" aria-label="Tarixni ko'rsatish" title="Tarix">🕘</button>
+      <button class="theme-toggle" id="themeToggle" aria-label="Mavzuni almashtirish">
+        <span class="knob" id="knob">🌙</span>
+      </button>
+    </div>
+
+    <div class="display">
+      <div class="mem-badge" id="memBadge">M</div>
+      <div class="history" id="history"></div>
+      <div class="current" id="current">0</div>
+    </div>
+
+    <div class="buttons">
+      <!-- Xotira qatori -->
+      <button class="key memory" data-action="mc">MC</button>
+      <button class="key memory" data-action="mr">MR</button>
+      <button class="key memory" data-action="m-plus">M+</button>
+      <button class="key memory" data-action="m-minus">M−</button>
+
+      <!-- Funksiyalar qatori -->
+      <button class="key function" data-action="clear">AC</button>
+      <button class="key function" data-action="delete">⌫</button>
+      <button class="key function" data-action="percent">%</button>
+      <button class="key operator" data-action="operator" data-op="/">÷</button>
+
+      <!-- Ilmiy qator -->
+      <button class="key function" data-action="sqrt">√</button>
+      <button class="key function" data-action="square">x²</button>
+      <button class="key function" data-action="negate">±</button>
+      <button class="key operator" data-action="operator" data-op="*">×</button>
+
+      <button class="key" data-num="7">7</button>
+      <button class="key" data-num="8">8</button>
+      <button class="key" data-num="9">9</button>
+      <button class="key operator" data-action="operator" data-op="-">−</button>
+
+      <button class="key" data-num="4">4</button>
+      <button class="key" data-num="5">5</button>
+      <button class="key" data-num="6">6</button>
+      <button class="key operator" data-action="operator" data-op="+">+</button>
+
+      <button class="key" data-num="1">1</button>
+      <button class="key" data-num="2">2</button>
+      <button class="key" data-num="3">3</button>
+      <button class="key equals" data-action="equals">=</button>
+
+      <button class="key span-2" data-num="0">0</button>
+      <button class="key" data-action="decimal">.</button>
+    </div>
+  </div>
+
+  <!-- Tarix paneli -->
+  <div class="history-panel" id="historyPanel">
+    <h3>
+      Tarix
+      <button class="clear-hist" id="clearHist">Tozalash</button>
+    </h3>
+    <div class="history-items" id="historyItems">
+      <div class="hist-empty">Hozircha hisoblar yo'q</div>
+    </div>
+  </div>
+
+<script>
+  const currentEl = document.getElementById('current');
+  const historyEl = document.getElementById('history');
+  const memBadge = document.getElementById('memBadge');
+
+  let current = '0';     // hozirgi kiritilayotgan son
+  let previous = null;   // oldingi son
+  let operator = null;   // tanlangan amal
+  let resetNext = false; // keyingi raqamda displayni tozalash kerakmi
+  let memory = 0;        // xotiradagi qiymat
+  let historyLog = [];   // hisoblar tarixi
+
+  const opSymbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+  function updateDisplay(animate) {
+    currentEl.textContent = current;
+    if (operator !== null && previous !== null) {
+      historyEl.textContent = `${formatNumber(previous)} ${opSymbols[operator]}`;
+    } else {
+      historyEl.textContent = '';
+    }
+    memBadge.classList.toggle('show', memory !== 0);
+    if (animate) {
+      currentEl.classList.remove('pulse');
+      void currentEl.offsetWidth; // reflow — animatsiyani qayta ishga tushirish
+      currentEl.classList.add('pulse');
+    }
+  }
+
+  // Katta/kasr sonlarni chiroyli ko'rsatish
+  function formatNumber(numStr) {
+    if (numStr === '' || numStr === '-') return numStr;
+    const num = parseFloat(numStr);
+    if (!isFinite(num)) return 'Xato';
+    // Juda uzun bo'lsa qisqartirish
+    if (numStr.length > 12 && !numStr.includes('.')) {
+      return num.toExponential(6);
+    }
+    return numStr;
+  }
+
+  // Suzuvchi nuqta xatolarini tuzatib, satrga aylantirish
+  function tidy(result) {
+    return Math.round((result + Number.EPSILON) * 1e10) / 1e10;
+  }
+
+  function inputNumber(num) {
+    if (resetNext) {
+      current = num;
+      resetNext = false;
+    } else {
+      current = current === '0' ? num : current + num;
+    }
+  }
+
+  function inputDecimal() {
+    if (resetNext) {
+      current = '0.';
+      resetNext = false;
+      return;
+    }
+    if (!current.includes('.')) {
+      current += '.';
+    }
+  }
+
+  function chooseOperator(nextOp) {
+    if (operator !== null && !resetNext) {
+      compute();
+    } else {
+      previous = current;
+    }
+    operator = nextOp;
+    resetNext = true;
+  }
+
+  function compute() {
+    if (operator === null || previous === null) return;
+    const a = parseFloat(previous);
+    const b = parseFloat(current);
+    let result;
+
+    switch (operator) {
+      case '+': result = a + b; break;
+      case '-': result = a - b; break;
+      case '*': result = a * b; break;
+      case '/':
+        if (b === 0) {
+          current = 'Xato';
+          previous = null;
+          operator = null;
+          resetNext = true;
+          return;
+        }
+        result = a / b;
+        break;
+    }
+
+    result = tidy(result);
+    // Tarixga yozish: "a op b = result"
+    addHistory(`${formatNumber(previous)} ${opSymbols[operator]} ${formatNumber(current)}`, String(result));
+
+    current = String(result);
+    previous = result;
+    operator = null;
+  }
+
+  function clearAll() {
+    current = '0';
+    previous = null;
+    operator = null;
+    resetNext = false;
+  }
+
+  function deleteLast() {
+    if (resetNext) return;
+    current = current.length > 1 ? current.slice(0, -1) : '0';
+  }
+
+  function percent() {
+    current = String(tidy(parseFloat(current) / 100));
+  }
+
+  // Kvadrat ildiz
+  function squareRoot() {
+    const n = parseFloat(current);
+    if (n < 0) {
+      current = 'Xato';
+      resetNext = true;
+      return;
+    }
+    const result = tidy(Math.sqrt(n));
+    addHistory(`√(${formatNumber(current)})`, String(result));
+    current = String(result);
+    resetNext = true;
+  }
+
+  // Kvadratga ko'tarish
+  function square() {
+    const n = parseFloat(current);
+    const result = tidy(n * n);
+    addHistory(`(${formatNumber(current)})²`, String(result));
+    current = String(result);
+    resetNext = true;
+  }
+
+  // Ishorani o'zgartirish (+/-)
+  function negate() {
+    if (current === '0' || current === 'Xato') return;
+    current = current.startsWith('-') ? current.slice(1) : '-' + current;
+  }
+
+  // === Xotira amallari ===
+  function memoryClear() { memory = 0; }
+  function memoryRecall() {
+    if (current === 'Xato') return;
+    current = String(memory);
+    resetNext = true;
+  }
+  function memoryAdd() {
+    if (current === 'Xato') return;
+    memory = tidy(memory + parseFloat(current));
+    resetNext = true;
+  }
+  function memorySubtract() {
+    if (current === 'Xato') return;
+    memory = tidy(memory - parseFloat(current));
+    resetNext = true;
+  }
+
+  // === Tarix amallari ===
+  const historyPanel = document.getElementById('historyPanel');
+  const historyItems = document.getElementById('historyItems');
+  const historyToggle = document.getElementById('historyToggle');
+  const clearHist = document.getElementById('clearHist');
+
+  function addHistory(expr, result) {
+    historyLog.unshift({ expr, result });
+    if (historyLog.length > 50) historyLog.pop(); // ortiqchasini olib tashlash
+    renderHistory();
+  }
+
+  function renderHistory() {
+    if (historyLog.length === 0) {
+      historyItems.innerHTML = '<div class="hist-empty">Hozircha hisoblar yo\'q</div>';
+      return;
+    }
+    historyItems.innerHTML = '';
+    historyLog.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'hist-item';
+      div.dataset.index = idx;
+      div.innerHTML = `<div class="expr">${item.expr} =</div><div class="res">${item.result}</div>`;
+      historyItems.appendChild(div);
+    });
+  }
+
+  // Tarix elementiga bosilganda natijani qayta ishlatish
+  historyItems.addEventListener('click', (e) => {
+    const item = e.target.closest('.hist-item');
+    if (!item) return;
+    const entry = historyLog[item.dataset.index];
+    if (!entry) return;
+    current = entry.result;
+    previous = null;
+    operator = null;
+    resetNext = true;
+    updateDisplay(true);
+  });
+
+  // Tarix panelini ochish/yopish
+  historyToggle.addEventListener('click', () => {
+    historyPanel.classList.toggle('open');
+    historyToggle.classList.toggle('active');
+  });
+
+  // Tarixni tozalash
+  clearHist.addEventListener('click', () => {
+    historyLog = [];
+    renderHistory();
+  });
+
+  // Ripple effektini yaratish
+  function createRipple(btn, e) {
+    const circle = document.createElement('span');
+    const diameter = Math.max(btn.clientWidth, btn.clientHeight);
+    const radius = diameter / 2;
+    const rect = btn.getBoundingClientRect();
+    const x = (e.clientX !== undefined && e.clientX !== 0 ? e.clientX : rect.left + rect.width / 2) - rect.left - radius;
+    const y = (e.clientY !== undefined && e.clientY !== 0 ? e.clientY : rect.top + rect.height / 2) - rect.top - radius;
+    circle.style.width = circle.style.height = `${diameter}px`;
+    circle.style.left = `${x}px`;
+    circle.style.top = `${y}px`;
+    circle.classList.add('ripple');
+    const old = btn.querySelector('.ripple');
+    if (old) old.remove();
+    btn.appendChild(circle);
+    setTimeout(() => circle.remove(), 500);
+  }
+
+  // Amalni bajarish (tugma yoki klaviatura uchun umumiy)
+  function handleAction(action, btn) {
+    let animate = false;
+    switch (action) {
+      case 'operator': chooseOperator(btn.dataset.op); break;
+      case 'equals':
+        compute();
+        previous = null;
+        resetNext = true;
+        animate = true;
+        break;
+      case 'clear': clearAll(); break;
+      case 'delete': deleteLast(); break;
+      case 'decimal': inputDecimal(); break;
+      case 'percent': percent(); animate = true; break;
+      case 'sqrt': squareRoot(); animate = true; break;
+      case 'square': square(); animate = true; break;
+      case 'negate': negate(); break;
+      case 'mc': memoryClear(); break;
+      case 'mr': memoryRecall(); break;
+      case 'm-plus': memoryAdd(); break;
+      case 'm-minus': memorySubtract(); break;
+    }
+    return animate;
+  }
+
+  // Tugmalar bosilishini boshqarish
+  document.querySelector('.buttons').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+
+    createRipple(btn, e);
+
+    if (current === 'Xato' && btn.dataset.action !== 'clear') {
+      // Xatodan keyin faqat AC yoki yangi raqam tozalaydi
+      if (btn.dataset.num !== undefined) clearAll();
+    }
+
+    let animate = false;
+    if (btn.dataset.num !== undefined) {
+      inputNumber(btn.dataset.num);
+    } else {
+      animate = handleAction(btn.dataset.action, btn);
+    }
+    updateDisplay(animate);
+  });
+
+  // Klaviatura orqali boshqarish
+  document.addEventListener('keydown', (e) => {
+    const k = e.key;
+    if (current === 'Xato' && k !== 'Escape' && !(k >= '0' && k <= '9')) {
+      if (!(k >= '0' && k <= '9')) clearAll();
+    }
+
+    let animate = false;
+
+    if (k >= '0' && k <= '9') inputNumber(k);
+    else if (k === '.' || k === ',') inputDecimal();
+    else if (['+', '-', '*', '/'].includes(k)) chooseOperator(k);
+    else if (k === 'Enter' || k === '=') {
+      e.preventDefault();
+      compute();
+      previous = null;
+      resetNext = true;
+      animate = true;
+    }
+    else if (k === 'Backspace') deleteLast();
+    else if (k === 'Escape') clearAll();
+    else if (k === '%') { percent(); animate = true; }
+    else if (k === 'r' || k === 'R') { squareRoot(); animate = true; }     // r = ildiz
+    else if (k === 's' || k === 'S') { square(); animate = true; }         // s = kvadrat
+    else if (k === 'n' || k === 'N') { negate(); }                          // n = ishora
+    else if (k === 'h' || k === 'H') {                                      // h = tarix
+      historyPanel.classList.toggle('open');
+      historyToggle.classList.toggle('active');
+      return;
+    }
+    else return;
+
+    highlightKey(k);
+    updateDisplay(animate);
+  });
+
+  // Klaviatura bosilganda tugmani vizual yoritish
+  function highlightKey(k) {
+    let selector = null;
+    if (k >= '0' && k <= '9') selector = `[data-num="${k}"]`;
+    else if (k === '.' || k === ',') selector = `[data-action="decimal"]`;
+    else if (k === '+') selector = `[data-op="+"]`;
+    else if (k === '-') selector = `[data-op="-"]`;
+    else if (k === '*') selector = `[data-op="*"]`;
+    else if (k === '/') selector = `[data-op="/"]`;
+    else if (k === 'Enter' || k === '=') selector = `[data-action="equals"]`;
+    else if (k === 'Backspace') selector = `[data-action="delete"]`;
+    else if (k === 'Escape') selector = `[data-action="clear"]`;
+    else if (k === '%') selector = `[data-action="percent"]`;
+    else if (k === 'r' || k === 'R') selector = `[data-action="sqrt"]`;
+    else if (k === 's' || k === 'S') selector = `[data-action="square"]`;
+    else if (k === 'n' || k === 'N') selector = `[data-action="negate"]`;
+    if (!selector) return;
+    const btn = document.querySelector(`.buttons ${selector}`);
+    if (!btn) return;
+    btn.style.transform = 'scale(0.93)';
+    setTimeout(() => { btn.style.transform = ''; }, 110);
+  }
+
+  // Mavzu almashtirish (kunduzgi / tungi)
+  const themeToggle = document.getElementById('themeToggle');
+  const knob = document.getElementById('knob');
+  themeToggle.addEventListener('click', () => {
+    document.documentElement.classList.toggle('light');
+    const isLight = document.documentElement.classList.contains('light');
+    knob.textContent = isLight ? '☀️' : '🌙';
+  });
+
+  updateDisplay();
+</script>
+</body>
+</html>
